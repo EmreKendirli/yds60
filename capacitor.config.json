@@ -1,0 +1,15 @@
+{
+  "appId": "io.github.emrekendirli.yds60",
+  "appName": "YDS60",
+  "webDir": "www",
+  "appendUserAgent": "YDS60App/1",
+  "server": {
+    "url": "https://emrekendirli.github.io/yds60/",
+    "errorPath": "offline.html",
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "SystemBars": { "insetsHandling": "native" }
+  }
+}

@@ -1,0 +1,70 @@
+# Android APK'yı derler, sabit anahtarla imzalar ve GitHub Releases'e "YDS60.apk" olarak koyar.
+# İçerik güncellemeleri için APK'yı yeniden kurmak gerekmez (içerik GitHub Pages'ten gelir);
+# bu iş yalnızca Android tarafı değiştiğinde ya da elle başlatıldığında çalışır.
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'capacitor.config.json', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Capacitor eşitleme
+        run: npx cap sync android
+
+      - name: İmza anahtarı
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS" ]; then echo "ANDROID_KEYSTORE_BASE64 secret eksik"; exit 1; fi
+          echo "$KS" | base64 -d > android/app/release.p12
+
+      - name: APK derle
+        working-directory: android
+        env:
+          KEYSTORE_FILE: release.p12
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: yds60
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: APK'yı hazırla
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk YDS60.apk
+          ls -la YDS60.apk
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: YDS60 v1.${{ github.run_number }}
+          make_latest: true
+          files: YDS60.apk
+          body: |
+            **Kurulum:** YDS60.apk dosyasını telefona indir, aç ve "Bilinmeyen kaynaklardan yüklemeye izin ver" de.
+            Önceki sürüm kuruluysa üzerine kurulur; ilerlemen silinmez.
+            İçerik güncellemeleri (kelime, konu, ekran) APK'yı yeniden kurmadan her açılışta otomatik gelir.

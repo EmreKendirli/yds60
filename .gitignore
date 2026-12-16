@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+# İmza anahtarı: ASLA GitHub'a gönderilmez (GitHub Secrets'ta ve bu bilgisayarda yedekli)
+keystore/
+*.p12
+*.jks
+*.keystore
+.vscode/
+.DS_Store
+Thumbs.db

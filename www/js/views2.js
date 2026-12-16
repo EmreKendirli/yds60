@@ -380,6 +380,7 @@ VIEWS.settings = () => {
     <label class="f">DeepL API anahtarı</label><input type="password" id="sKey" value="${esc(s.deeplKey)}" placeholder="xxxxxxxx-xxxx-...:fx">
     <p class="small mute">Ücretsiz anahtarı <a href="https://www.deepl.com/pro-api" target="_blank" rel="noopener">deepl.com/pro-api</a> adresinden alabilirsin ("DeepL API Free", ayda 500.000 karakter). DeepL, <b>Android uygulamasında</b> ve bilgisayarda <b>baslat.bat</b> ile açınca çalışır (tarayıcıda doğrudan çağrılamaz). Anahtar sadece bu cihazda saklanır.</p>
     <button class="btn sm" onclick="saveSettings(true)">Kaydet ve çeviriyi dene</button><span id="tTest" class="small" style="margin-left:8px"></span></div>`}
+  ${notifSettingsHTML()}
   <div class="card"><h2>Yedekleme</h2><p class="small mute">${CLOUD.inArtifact ? 'İlerlemen bulutta duruyor; yine de ara sıra yedek almak iyi olur. Bilgisayardaki yerel sürümden aldığın yedeği buraya yükleyerek ilerlemeni taşıyabilirsin.' : 'İlerlemen bu cihazda saklanır. Cihaz değiştirirken yedeği al ve yeni yerde yükle.'}</p>
     <div class="row"><button class="btn" onclick="exportData()">⬇️ Yedeği indir</button>
     <label class="btn">⬆️ Yedeği yükle<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this.files[0])"></label>
@@ -399,6 +400,7 @@ async function saveSettings(test) {
   s.voice = $('#sVoice').value; s.rate = +$('#sRate').value;
   const pr = document.querySelector('input[name=prov]:checked'); if (pr) s.provider = pr.value;
   const key = $('#sKey'); if (key) s.deeplKey = key.value.trim();
+  notifReadSettings();
   s.upd = Date.now();
   save(); updateHeader(); toast('Kaydedildi ✓');
   if (test) { const el = $('#tTest'); el.textContent = 'Deneniyor...'; try { el.textContent = '✅ "Good morning" → ' + await translate('Good morning', 'en', 'tr'); } catch (e) { el.textContent = '⚠️ ' + e.message; } }

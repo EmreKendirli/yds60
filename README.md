@@ -2,6 +2,8 @@
 
 Sıfırdan YDS'ye hazırlanmak için 120 günlük çalışma uygulaması (Android): her gün 20 yeni kelime (toplam ~2000), aralıklı tekrar, 47 gramer/strateji konusu ve video linkleri, YDS tarzı mini testler, cümle kurma + çeviri, telaffuz pratiği (telefonun konuşma tanıma ve seslendirme servisleriyle).
 
+**Bildirimler:** her akşam seçilen saatte (varsayılan 20:00) o günün planıyla hatırlatma (görevler bittiyse o gün gelmez) ve yanlış yapılan kelimelerin 10 dakikalık bekleme süresi dolunca "şimdi sor" bildirimi. Ayarlar → Bildirimler'den açılıp kapatılır.
+
 Uygulamanın tüm kodu APK'nın içindedir: web sitesi ya da sunucu yoktur, internetsiz de çalışır (yalnızca çeviri, video linkleri ve güncelleme kontrolü internet ister).
 
 ## Kurulum

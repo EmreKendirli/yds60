@@ -27,7 +27,7 @@ const REPO = 'https://github.com/EmreKendirli/yds60';
 const APK_URL = REPO + '/releases/latest/download/YDS60.apk';
 const UPD = { cur: 0, latest: 0 };     // kurulu APK sürümü ve GitHub Releases'teki son sürüm (v1.<n>)
 const _PL = {};
-function plugin(n) { if (!NATIVE) return null; try { return _PL[n] = _PL[n] || Capacitor.registerPlugin(n); } catch (e) { return null; } }
+function plugin(n) { if (!NATIVE || !Capacitor.isPluginAvailable(n)) return null; try { return _PL[n] = _PL[n] || Capacitor.registerPlugin(n); } catch (e) { return null; } }
 const CLOUD = { inArtifact: !LOCAL && !NATIVE, db: null, col: null, uid: null, sample: null, dict: null, dictCb: null, dictTimer: null, tts: null, dl: null, ready: false, status: '' };
 
 const WORDS_PER_DAY = 20;
@@ -58,6 +58,7 @@ function loadState(obj) {
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { /* depolama kapalı olabilir */ }
   if (typeof cloudSave === 'function') cloudSave();
+  if (typeof notifChanged === 'function') notifChanged();   // bildirim zamanlamasını yenile
 }
 loadState();
 

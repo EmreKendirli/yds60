@@ -5,37 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YDS 60 · 4 Aylık İngilizce Planım</title>
 <meta name="claude:search" content="Sıfırdan YDS sınavına hazırlanmak için 120 günlük İngilizce çalışma uygulaması. Her gün yeni kelime kartları, aralıklı tekrar, gramer konu anlatımı ve video linkleri, mini testler, cümle kurma, çeviri ve telaffuz pratiği sunar. Kelime ezberleme, flashcard ve dil öğrenme koçu gibi çalışır.">
-<meta name="theme-color" content="#3b5bdb">
+<meta name="theme-color" content="#3f37c9">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand">YDS<span>60</span></div>
-  <div id="dayBadge" class="badge"></div>
+  <div class="brand"><div class="logo">YDS</div>YDS<span>60</span></div>
   <div class="spacer"></div>
-  <div id="cloudBadge" class="badge" hidden></div>
-  <div id="dueBadge" class="badge"></div>
-  <div id="streakBadge" class="badge alt"></div>
+  <div id="cloudBadge" class="chip" hidden></div>
+  <div id="dayBadge" class="chip pri"></div>
+  <div id="streakBadge" class="chip fire"></div>
 </header>
 <div class="layout">
-  <nav id="nav">
-    <button data-view="today">🏠 Bugün</button>
-    <button data-view="learn">📚 Yeni Kelimeler</button>
-    <button data-view="review">🔁 Aralıklı Tekrar</button>
-    <button data-view="test">📝 Mini Test</button>
-    <button data-view="build">🧩 Cümle Kur</button>
-    <button data-view="speak">🎤 Telaffuz</button>
-    <button data-view="translate">🌐 Çeviri</button>
-    <button data-view="words">🗂️ Kelime Listem</button>
-    <button data-view="plan">🗓️ 120 Günlük Plan</button>
-    <button data-view="resources">🎬 Kaynaklar</button>
-    <button data-view="settings">⚙️ Ayarlar</button>
-  </nav>
+  <nav id="nav" aria-label="Menü"></nav>
   <main id="view"></main>
 </div>
-<div id="toast"></div>
+<nav id="tabbar" aria-label="Alt menü"></nav>
+<div id="toast" role="status"></div>
 
 <script src="js/capacitor.js"></script>
 <script src="js/core.js"></script>

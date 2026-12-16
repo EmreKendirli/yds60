@@ -43,13 +43,15 @@ const DEFAULTS = () => ({
   log: {},      // tarih -> {rev, ok, tests}
   tests: [],    // {date, day, score, total, kind}
   custom: [],   // kullanıcının eklediği kelimeler {en,tr,ex}
-  learned: {}   // gün -> true (o günün kelimeleri tekrara eklendi)
+  learned: {},  // gün -> true (o günün kelimeleri tekrara eklendi)
+  grades: {}    // konu -> {score, total, date, ts, words:[id]} (video sonrası not)
 });
 let ST;
 function loadState(obj) {
   try { ST = Object.assign(DEFAULTS(), obj || JSON.parse(localStorage.getItem(KEY) || '{}')); }
   catch (e) { ST = DEFAULTS(); }
   ST.settings = Object.assign(DEFAULTS().settings, ST.settings);
+  ST.grades = ST.grades || {};
   // kendi kelimelerin kalıcı kimliği olsun (iki cihazda çakışmasın)
   ST.custom = (ST.custom || []).map((c, i) => c.id ? c : Object.assign({ id: 'c' + i }, c));
 }
@@ -78,7 +80,10 @@ function getWord(id) {
 }
 function dayOfWord(id) { return typeof id === 'string' && id[0] === 'c' ? null : Math.floor(+id / WORDS_PER_DAY) + 1; }
 
-/* ================= ARALIKLI TEKRAR (SM-2 tabanlı) ================= */
+/* ================= ARALIKLI TEKRAR (SM-2 tabanlı) =================
+   Kart: {ef, iv (gün), reps, due (tarih), lapses, t (son değişiklik), at (ms: bu andan önce sorma)}
+   Yanlış yapılan kelime RETRY_MIN dakika sonra tekrar sorulur, doğru bilinince aralık günlerle büyür. */
+const RETRY_MIN = 10;
 function srsAdd(id) {
   if (!ST.srs[id]) ST.srs[id] = { ef: 2.5, iv: 0, reps: 0, due: isoToday(), lapses: 0, t: Date.now() };
 }
@@ -86,8 +91,10 @@ function srsAdd(id) {
 function srsRate(id, q) {
   srsAdd(id);
   const c = ST.srs[id];
+  delete c.at;
   if (q === 0) {
     c.reps = 0; c.iv = 0; c.lapses++; c.ef = Math.max(1.3, c.ef - 0.2); c.due = isoToday();
+    c.at = Date.now() + RETRY_MIN * 60e3;   // belli süre sonra tekrar sor
   } else {
     if (c.reps === 0) c.iv = q === 3 ? 3 : 1;
     else if (c.reps === 1) c.iv = q === 1 ? 2 : q === 2 ? 4 : 6;
@@ -101,8 +108,13 @@ function srsRate(id, q) {
   save();
 }
 function srsDue() {
-  const t = isoToday();
-  return Object.keys(ST.srs).filter(id => ST.srs[id].due <= t && getWord(id));
+  const t = isoToday(), now = Date.now();
+  return Object.keys(ST.srs).filter(id => { const c = ST.srs[id]; return c.due <= t && !(c.at > now) && getWord(id); });
+}
+// yanlış yapılıp bekleme süresi dolmamış kartlar (en yakın zamanlı olan önce)
+function srsWaiting() {
+  const now = Date.now();
+  return Object.keys(ST.srs).filter(id => ST.srs[id].at > now && getWord(id)).sort((a, b) => ST.srs[a].at - ST.srs[b].at);
 }
 function srsStats() {
   const ids = Object.keys(ST.srs);

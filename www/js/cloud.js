@@ -14,7 +14,7 @@ function cloudStatus(text, cls) {
 }
 function cloudDocs() {
   const settings = Object.assign({}, ST.settings, { deeplKey: '' });
-  const b = { meta: { settings, custom: ST.custom, learned: ST.learned }, prog: { done: ST.done, log: ST.log, tests: ST.tests.slice(-500) } };
+  const b = { meta: { settings, custom: ST.custom, learned: ST.learned }, prog: { done: ST.done, log: ST.log, tests: ST.tests.slice(-500), grades: ST.grades } };
   for (const id in ST.srs) {
     const k = id[0] === 'c' ? 'srsc' : 'srs' + Math.floor(+id / 250);
     (b[k] = b[k] || { cards: {} }).cards[id] = ST.srs[id];
@@ -43,6 +43,10 @@ function cloudMerge(id, r) {
     const key = x => [x.date, x.day, x.kind, x.score, x.total, x.ts || ''].join('|');
     const have = new Set(ST.tests.map(key));
     for (const x of r.tests || []) if (x && !have.has(key(x))) { ST.tests.push(Object.assign({}, x)); ch = true; }
+    for (const k in r.grades || {}) {   // video notları: en yeni kazanır
+      const g = r.grades[k];
+      if (g && (!ST.grades[k] || (g.ts || 0) > (ST.grades[k].ts || 0))) { ST.grades[k] = Object.assign({}, g); ch = true; }
+    }
     if (ch) ST.tests.sort((a, b) => (a.ts || Date.parse(a.date)) - (b.ts || Date.parse(b.date)));
   } else if (id.startsWith('srs')) {
     const cards = r.cards || {};

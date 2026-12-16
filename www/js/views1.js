@@ -89,7 +89,7 @@ VIEWS.today = () => {
   h += `</div>
   <div class="card small mute">⏱️ <b>Günlük öneri (~3 saat):</b> Kelime 40 dk · Tekrar 20 dk · Konu + video 45 dk · Cümle kur 15 dk · Test 20 dk · Dinleme/konuşma 30 dk.
   Hafta sonu yetişemediğin görevleri tamamla. Bir günü kaçırırsan panik yapma, Plan ekranından o güne dönüp telafi et.</div>`;
-  if (NATIVE && SHELL < MIN_SHELL) h = `<div class="note warn">📲 Uygulamanın yeni bir sürümü var (yeni telefon özellikleri için). <a href="${APK_URL}" target="_blank" rel="noopener">APK'yı indir</a> ve üzerine kur; ilerlemen silinmez.</div>` + h;
+  if (NATIVE && UPD.latest > UPD.cur) h = `<div class="note warn">📲 <b>Yeni sürüm hazır (v1.${UPD.latest}).</b> <a class="btn sm pri" href="${APK_URL}" target="_blank" rel="noopener">Güncelle</a><br><span class="small">İnen dosyayı aç ve "Güncelle"ye bas; ilerlemen silinmez.</span></div>` + h;
   if (doneN === tasks.length) h = `<div class="note ok">🎉 Bugünün tüm görevlerini bitirdin. Harika gidiyorsun!</div>` + h;
   render(h);
 };

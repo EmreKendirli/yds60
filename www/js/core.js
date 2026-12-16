@@ -18,19 +18,17 @@ function W(tag, block) {
 const TOPICS = {};           // gramer/strateji konuları
 function T(id, obj) { TOPICS[id] = Object.assign({ id, s: [], q: [] }, obj); }
 
-/* Çalışma ortamı: bilgisayarda yerel (baslat.bat) ya da claude.ai bağlantısı (telefon dahil) */
-/* Çalışma ortamları: Android uygulaması (APK) · GitHub Pages (tarayıcı) · bilgisayarda yerel · claude.ai bağlantısı */
+/* Çalışma ortamları: Android uygulaması (APK, kod içinde gömülü) · bilgisayarda yerel (baslat.bat) · claude.ai bağlantısı */
 const NATIVE = !!(window.Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform());
-const LOCAL = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname || '');
-const PAGES = /(^|\.)github\.io$/.test(location.hostname || '');
-const BUILD = '__BUILD__';            // GitHub Actions yayınlarken tarih + commit ile değiştirir
+// APK de https://localhost adresinden açılır; o yüzden önce NATIVE'e bakılır
+const LOCAL = !NATIVE && (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname || ''));
+const BUILD = '__BUILD__';            // GitHub Actions APK'yı derlerken tarih + commit ile değiştirir
 const REPO = 'https://github.com/EmreKendirli/yds60';
 const APK_URL = REPO + '/releases/latest/download/YDS60.apk';
-const SHELL = +((navigator.userAgent.match(/YDS60App\/(\d+)/) || [])[1] || 0);   // kurulu APK'nın kabuk sürümü
-const MIN_SHELL = 1;                   // yeni bir yerel özellik eklenince artırılır: eski APK'ya "güncelle" uyarısı çıkar
+const UPD = { cur: 0, latest: 0 };     // kurulu APK sürümü ve GitHub Releases'teki son sürüm (v1.<n>)
 const _PL = {};
 function plugin(n) { if (!NATIVE) return null; try { return _PL[n] = _PL[n] || Capacitor.registerPlugin(n); } catch (e) { return null; } }
-const CLOUD = { inArtifact: !LOCAL && !NATIVE && !PAGES, db: null, col: null, uid: null, sample: null, dict: null, dictCb: null, dictTimer: null, tts: null, dl: null, ready: false, status: '' };
+const CLOUD = { inArtifact: !LOCAL && !NATIVE, db: null, col: null, uid: null, sample: null, dict: null, dictCb: null, dictTimer: null, tts: null, dl: null, ready: false, status: '' };
 
 const WORDS_PER_DAY = 20;
 const TOTAL_DAYS = 120;

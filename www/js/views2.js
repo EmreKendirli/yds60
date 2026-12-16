@@ -386,8 +386,9 @@ VIEWS.settings = () => {
     <details style="margin-top:10px"><summary class="small">Yedeği yapıştırarak yükle</summary>
       <textarea id="bakIn" placeholder="Yedek metnini buraya yapıştır" style="min-height:80px;margin-top:6px"></textarea>
       <button class="btn sm" style="margin-top:6px" onclick="importText($('#bakIn').value)">Yapıştırdığımı yükle</button></details></div>
-  <div class="card small mute">Sürüm: <b>${esc(BUILD.startsWith('__') ? 'geliştirme' : BUILD)}</b>${NATIVE ? ` · Android uygulaması (kabuk ${SHELL || '?'}) · İçerik her açılışta GitHub'dan otomatik güncellenir.` : ''}
-    <div class="row" style="margin-top:6px">${linkBtn('Android APK indir', APK_URL)}${linkBtn('GitHub sayfası', REPO)}</div></div>
+  <div class="card small mute">Sürüm: <b>${NATIVE && UPD.cur ? 'v1.' + UPD.cur + ' · ' : ''}${esc(BUILD.startsWith('__') ? 'geliştirme' : BUILD)}</b>
+    ${NATIVE ? (UPD.latest > UPD.cur ? ` · <b style="color:var(--warn)">yeni sürüm hazır: v1.${UPD.latest}</b>` : ' · Uygulama açılışta yeni sürüm olup olmadığına bakar.') : ''}
+    <div class="row" style="margin-top:6px">${NATIVE ? `<button class="btn sm" onclick="checkUpdate(true)">🔄 Güncellemeleri kontrol et</button>` : ''}${linkBtn(NATIVE && UPD.latest > UPD.cur ? 'Yeni sürümü indir' : 'Android APK indir', APK_URL)}${linkBtn('GitHub sayfası', REPO)}</div></div>
   <button class="btn pri" onclick="saveSettings()">💾 Kaydet</button>`);
 };
 async function saveSettings(test) {
@@ -452,5 +453,25 @@ const _capApp = plugin('App');
 if (_capApp) _capApp.addListener('backButton', () => {
   if (App.view !== 'today' || viewDay) { viewDay = null; App.go('today'); } else _capApp.exitApp();
 });
-// GitHub Pages ve APK: internetsiz çalışma + her açılışta en yeni sürüm (service worker)
-if ((PAGES || NATIVE) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+/* Güncelleme kontrolü: uygulama açılınca (ve arka plandan dönünce) GitHub Releases'teki son sürüme bakar.
+   Yeni sürüm varsa Bugün ekranında "Güncelle" düğmesi çıkar; APK indirilip üzerine kurulur. */
+async function checkUpdate(manual) {
+  if (!NATIVE || !_capApp) return;
+  try {
+    if (!UPD.cur) { const info = await _capApp.getInfo(); UPD.cur = parseInt(info.build, 10) || 0; }
+    let last = 0; try { last = +localStorage.getItem('yds60_updcheck') || 0; } catch (e) { }
+    if (!manual && Date.now() - last < 3 * 3600e3) {   // GitHub sınırı için en fazla 3 saatte bir sor
+      try { UPD.latest = +localStorage.getItem('yds60_updlatest') || 0; } catch (e) { }
+    } else {
+      const r = await fetch(REPO.replace('https://github.com/', 'https://api.github.com/repos/') + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('GitHub ' + r.status);
+      const j = await r.json();
+      UPD.latest = parseInt(String(j.tag_name || '').split('.').pop(), 10) || 0;
+      try { localStorage.setItem('yds60_updcheck', String(Date.now())); localStorage.setItem('yds60_updlatest', String(UPD.latest)); } catch (e) { }
+    }
+    if (UPD.latest > UPD.cur) { if (manual) toast('Yeni sürüm var: v1.' + UPD.latest); }
+    else if (manual) toast('Uygulaman güncel ✓ (v1.' + UPD.cur + ')');
+    if (App.view === 'today' || (manual && App.view === 'settings')) VIEWS[App.view](App.arg);
+  } catch (e) { if (manual) toast('Güncelleme kontrol edilemedi; internet bağlantını kontrol et'); }
+}
+if (_capApp) { checkUpdate(); _capApp.addListener('resume', () => checkUpdate()); }

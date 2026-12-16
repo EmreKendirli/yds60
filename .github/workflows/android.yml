@@ -1,16 +1,20 @@
 # Android APK'yı derler, sabit anahtarla imzalar ve GitHub Releases'e "YDS60.apk" olarak koyar.
-# İçerik güncellemeleri için APK'yı yeniden kurmak gerekmez (içerik GitHub Pages'ten gelir);
-# bu iş yalnızca Android tarafı değiştiğinde ya da elle başlatıldığında çalışır.
+# Uygulamanın tüm kodu APK'nın içindedir (web sitesi/sunucu yok). main dalına her gönderimde
+# yeni sürüm (v1.<çalıştırma no>) çıkar; telefondaki uygulama açılışta bunu görüp "Güncelle" der.
 name: Android APK
 
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'capacitor.config.json', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
+    paths: ['www/**', 'android/**', 'capacitor.config.json', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -30,6 +34,9 @@ jobs:
 
       - name: Bağımlılıklar
         run: npm ci
+
+      - name: Sürüm damgası (tarih + commit)
+        run: sed -i "s/__BUILD__/$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}/g" www/js/core.js
 
       - name: Capacitor eşitleme
         run: npx cap sync android
@@ -65,6 +72,7 @@ jobs:
           make_latest: true
           files: YDS60.apk
           body: |
-            **Kurulum:** YDS60.apk dosyasını telefona indir, aç ve "Bilinmeyen kaynaklardan yüklemeye izin ver" de.
-            Önceki sürüm kuruluysa üzerine kurulur; ilerlemen silinmez.
-            İçerik güncellemeleri (kelime, konu, ekran) APK'yı yeniden kurmadan her açılışta otomatik gelir.
+            **İlk kurulum:** YDS60.apk dosyasını telefona indir, aç ve "Bu kaynaktan yüklemeye izin ver" de.
+            **Güncelleme:** Uygulama açılışta yeni sürümü görür ve "Güncelle" düğmesi gösterir. İnen dosyayı açıp "Güncelle"ye bas; ilerlemen silinmez.
+
+            Değişiklik: ${{ github.event.head_commit.message }}
